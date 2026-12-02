@@ -44,10 +44,11 @@ def unpack(stream, destination):
                 raise ValueError("Site bundle must contain only directories and regular files")
 
 
-def download(url, output):
+def download(url, output, accept="application/vnd.github+json"):
     subprocess.run(
         [
             "curl", "-q", "--fail", "--silent", "--show-error", "--location",
+            "--header", "Accept: " + accept,
             "--proto", "=https", "--proto-redir", "=https", "--max-redirs", "4",
             "--connect-timeout", "10", "--max-time", "75",
             "--max-filesize", str(MAX_ARCHIVE_BYTES),
@@ -69,11 +70,13 @@ def current_release(repository, work):
             revision = item.get("label") or ""
             digest = item.get("digest") or ""
             size = item["size"]
+            asset_id = item["id"]
             if not (re.fullmatch(r"[a-f0-9]{40}", revision)
                     and re.fullmatch(r"sha256:[a-f0-9]{64}", digest)
-                    and 0 < size <= MAX_ARCHIVE_BYTES):
+                    and 0 < size <= MAX_ARCHIVE_BYTES
+                    and isinstance(asset_id, int) and asset_id > 0):
                 raise ValueError("Invalid production build metadata from GitHub")
-            return revision, digest, size
+            return revision, digest, size, asset_id
     raise ValueError("The production build is unavailable")
 
 
@@ -133,13 +136,17 @@ def deploy(repository, host, target, state):
 
         with tempfile.TemporaryDirectory(dir=state) as directory:
             work = Path(directory)
-            sha, digest, size = current_release(repository, work)
+            sha, digest, size, asset_id = current_release(repository, work)
             revision = (sha + "\n").encode()
             if read_revision(target / VERSION) == revision:
                 return
 
             archive = work / ASSET_NAME
-            download(f"https://github.com/{repository}/releases/download/{TAG}/{ASSET_NAME}", archive)
+            download(
+                f"https://api.github.com/repos/{repository}/releases/assets/{asset_id}",
+                archive,
+                "application/octet-stream",
+            )
             checksum = hashlib.sha256()
             with archive.open("rb") as stream:
                 for block in iter(lambda: stream.read(1024 * 1024), b""):
