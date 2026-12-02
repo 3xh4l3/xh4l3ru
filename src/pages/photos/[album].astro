@@ -1,0 +1,41 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { render } from 'astro:content';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import Lightbox from '../../themes/simple-photo-gallery/Lightbox.astro';
+import '../../themes/simple-photo-gallery/gallery.css';
+import '../../themes/simple-photo-gallery/lightbox.css';
+import { getAlbums } from '../../lib/photos';
+
+export async function getStaticPaths() {
+  return (await getAlbums()).map((album) => ({ params: { album: album.slug }, props: { album } }));
+}
+
+interface Props {
+  album: Awaited<ReturnType<typeof getAlbums>>[number];
+}
+
+const { album } = Astro.props;
+const Content = album.entry ? (await render(album.entry)).Content : undefined;
+const photos = await Promise.all(album.photos.map(async (photo) => ({
+  ...photo,
+  full: await getImage({ src: photo.image, width: Math.min(2000, photo.image.width), format: 'webp' }),
+})));
+---
+
+<SiteLayout title={album.title} description={`Фотоальбом «${album.title}».`}>
+  <p class="album-back"><a href="/photos/">Все альбомы</a></p>
+  <h1 class="page-title">{album.title}</h1>
+  {Content && <div class="album-description"><Content /></div>}
+  <ul class="photo-grid">
+    {photos.map(({ image, full, alt, caption }) => (
+      <li>
+        <a class="photo-tile gx-zoomable" href={full.src} data-gx-cap={caption ?? alt}>
+          <Image src={image} width={Math.min(640, image.width)} format="webp" alt={alt} />
+          {caption && <span class="photo-label">{caption}</span>}
+        </a>
+      </li>
+    ))}
+  </ul>
+  <Lightbox />
+</SiteLayout>

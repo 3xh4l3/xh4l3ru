@@ -1,0 +1,31 @@
+---
+import SiteHeader from '../components/SiteHeader.astro';
+import WifiBackdrop from '../components/WifiBackdrop.astro';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="ru" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="stylesheet" href="/assets/site.css" />
+    <title>{title} — xh4l3</title>
+  </head>
+  <body>
+    <WifiBackdrop />
+    <SiteHeader />
+    <main class="site-page site-width" id="content">
+      <slot />
+    </main>
+  </body>
+</html>

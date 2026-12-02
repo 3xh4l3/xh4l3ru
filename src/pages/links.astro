@@ -1,0 +1,84 @@
+---
+import { getCollection } from 'astro:content';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import LinkCard from '../themes/minted-directory/LinkCard.astro';
+
+const links = await getCollection('links');
+const tags = [...new Set(links.flatMap(({ data }) => data.tags))].sort((a, b) => a.localeCompare(b, 'ru'));
+const description = 'Документация, статьи и другие ресурсы.';
+---
+
+<SiteLayout title="Полезные ссылки" description={description}>
+  <h1 class="page-title">Полезные ссылки</h1>
+  <p class="page-description">{description}</p>
+  {links.length > 0 ? (
+    <>
+      <div class="link-filters" hidden>
+        <label>Поиск <input type="search" id="link-query" /></label>
+        {tags.length > 0 && (
+          <label>Тег
+            <select id="link-tag">
+              <option value="">Все</option>
+              {tags.map((tag) => <option value={tag}>{tag}</option>)}
+            </select>
+          </label>
+        )}
+      </div>
+      <ul class="links-grid">
+        {links.map((entry) => (
+          <li data-link-tags={JSON.stringify(entry.data.tags)}><LinkCard entry={entry} /></li>
+        ))}
+      </ul>
+      <p class="site-description" role="status" id="link-empty" hidden>По этому запросу ничего не нашлось.</p>
+    </>
+  ) : <p class="site-description">Ссылок пока нет.</p>}
+</SiteLayout>
+
+<script>
+  const filters = document.querySelector<HTMLElement>('.link-filters');
+  const query = document.querySelector<HTMLInputElement>('#link-query');
+  const tag = document.querySelector<HTMLSelectElement>('#link-tag');
+  const empty = document.querySelector<HTMLElement>('#link-empty');
+  const cards = [...document.querySelectorAll<HTMLElement>('.links-grid li[data-link-tags]')].map((element) => ({
+    element,
+    text: element.textContent?.toLocaleLowerCase('ru') ?? '',
+    tags: JSON.parse(element.dataset.linkTags ?? '[]') as string[],
+  }));
+
+  if (filters && query && empty) {
+    filters.hidden = false;
+    const filter = () => {
+      const terms = query.value.toLocaleLowerCase('ru').trim().split(/\s+/);
+      const selectedTag = tag?.value;
+      for (const card of cards) {
+        card.element.hidden = !terms.every((term) => card.text.includes(term)) ||
+          Boolean(selectedTag && !card.tags.includes(selectedTag));
+      }
+      empty.hidden = cards.some(({ element }) => !element.hidden);
+    };
+    query.addEventListener('input', filter);
+    tag?.addEventListener('change', filter);
+  }
+</script>
+
+<style>
+  .link-filters { display: flex; flex-wrap: wrap; gap: 1rem; margin-block-end: 1.25rem; }
+  .link-filters[hidden] { display: none; }
+  label { display: grid; gap: 0.25rem; color: var(--site-text-soft); }
+  input, select {
+    max-width: 100%;
+    padding: 0.45rem 0.65rem;
+    border: 1px solid var(--site-line);
+    border-radius: var(--site-radius);
+    color: var(--site-fg);
+    background: var(--site-surface);
+    font: inherit;
+  }
+  .links-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem;
+    list-style: none;
+    padding: 0;
+  }
+</style>

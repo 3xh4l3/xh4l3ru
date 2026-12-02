@@ -1,0 +1,16 @@
+---
+import SiteNav from './SiteNav.astro';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<header class:list={['site-header', 'site-width', className]}>
+  <slot name="controls" />
+  <a class="site-brand" href="/" aria-label="xh4l3 — на главную"><span>~/</span>xh4l3</a>
+  <slot />
+  <SiteNav />
+</header>

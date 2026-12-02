@@ -1,0 +1,27 @@
+---
+import { Image } from 'astro:assets';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { albumHref, getAlbums } from '../../lib/photos';
+import '../../themes/simple-photo-gallery/gallery.css';
+
+const albums = await getAlbums();
+---
+
+<SiteLayout title="Немного фотограф" description="Фотоальбомы Димы Чернышева.">
+  <h1 class="page-title">Немного фотограф</h1>
+  {albums.length > 0 ? (
+    <ul class="photo-grid">
+      {albums.map(({ slug, title, cover, photos }) => (
+        <li>
+          <a class="photo-tile album-tile" href={albumHref(slug)}>
+            <Image src={cover.image} width={Math.min(640, cover.image.width)} format="webp" alt="" />
+            <span class="photo-label">
+              <strong>{title}</strong>
+              <span>{photos.length} фото</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  ) : <p class="site-description">Альбомов пока нет.</p>}
+</SiteLayout>

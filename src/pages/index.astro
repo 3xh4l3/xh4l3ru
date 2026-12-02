@@ -1,0 +1,82 @@
+---
+import SiteHeader from '../components/SiteHeader.astro';
+import WifiBackdrop from '../components/WifiBackdrop.astro';
+import '../styles/home.css';
+---
+
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="xh4l3 — сетевой инженер с опытом 17 лет. Сети, автоматизация инфраструктуры, марафоны, велосипед, фотография и музыка.">
+<meta name="theme-color" content="#101210"><title>xh4l3 — сети и автоматизация</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23101210'/%3E%3Ctext x='10' y='44' fill='%23bbef70' font-size='38' font-family='monospace'%3E%3E_%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<WifiBackdrop />
+<SiteHeader class="has-home-nav">
+  <nav class="home-nav" aria-label="На главной"><a href="#about">/about</a><a href="#outside">/offline</a><a href="#materials">/more</a><a href="#shell">/shell</a></nav>
+</SiteHeader>
+<section class="hero site-width" aria-labelledby="name">
+<div class="hero-intro"><div class="eyebrow">PERSONAL / NETWORK ENGINEER</div><h1 id="name">xh4l3<span class="cursor" aria-hidden="true"></span></h1><p class="lead">Дима Чернышев</p><p class="hero-note">Сетевик, бегун-марафонец, велосипедист, немного гитарист и фотограф. А еще немного печатаю на 3D принтере.</p></div>
+<figure class="hero-cover">
+<img src="assets/JA1A1275.jpg" width="1080" height="1620" alt="Дима Чернышев сидит в дверях жёлтого фургона." fetchpriority="high">
+</figure>
+<div class="terminal" aria-label="Кратко обо мне"><div class="terminal-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span>profile — zsh</span></div><div class="terminal-body">
+<p><span class="prompt">❯</span> whoami</p>
+<p class="output">xh4l3 / network engineer</p>
+<p><span class="prompt">❯</span> cat experience</p>
+<p class="output">17 years in networking</p>
+<p><span class="prompt">❯</span> ls ~/outside</p>
+<p class="output"><a href="#running">running/</a> &nbsp;<a href="#cycling">cycling/</a><br>
+<a href="#photography">photography/</a> &nbsp;<a href="#music">music/</a><br>
+<a href="#3dprinting">/3dprinting</a></p>
+<p id="contacts"><span class="prompt">❯</span> cat contacts</p>
+<p class="output" id="contact-details">email: <a href="mailto:xhale@yandex.ru">xhale@yandex.ru</a><br>telegram: <a href="https://t.me/exhalace">@exhalace</a></p>
+<p><span class="prompt">❯</span> <span class="accent">_</span></p>
+</div></div>
+</section>
+<main class="home-main site-width">
+<section class="section" id="about"><p class="section-label"><span>01</span>/about</p><div><h2>Чтобы пакеты доходили.<br>А рутина выполнялась сама.</h2><p class="text">Я — сетевой инженер с опытом 17 лет. Занимаюсь сетями и автоматизацией инфраструктуры: маршрутизацией, проводными и беспроводными сетями, конфигурациями и инструментами, которые помогают всем этим управлять.</p><div class="tags" aria-label="Технологии"><span class="tag">Networking</span><span class="tag">Wi-Fi</span><span class="tag">FreeBSD</span><span class="tag">Infrastructure automation</span></div></div></section>
+<section class="section" id="outside">
+<p class="section-label"><span>02</span>/offline</p>
+<div>
+<h2>За пределами терминала.</h2>
+<div class="offgrid">
+<article class="activity" id="running"><small>01 / RUNNING</small><h3>Бегун-марафонец</h3><p>Страдаю на длинных дистанциях, но любимая дистанция - 30км.</p></article>
+<article class="activity" id="cycling"><small>02 / CYCLING</small><h3>Велосипедист</h3><p>Шоссер и МТБ. Думаю о гревеле.</p></article>
+<article class="activity" id="photography"><small>03 / PHOTOGRAPHY</small><h3><a class="section-link" href="/photos/">Немного фотограф</a></h3><p>Иногда смотрю на мир через объектив.</p></article>
+<article class="activity" id="music"><small>04 / MUSIC</small><h3>Немного гитарист</h3><p>Мучаю инструмент, когда выдается минутка</p></article>
+<article class="activity" id="3dprinting"><small>05 / 3DPRINTING</small><h3>Немного печатаю на 3D-принтере</h3><p>Bambulab A1</p></article>
+</div>
+</div>
+</section>
+<section class="section" id="materials" aria-labelledby="materials-title">
+<p class="section-label"><span>03</span>/more</p>
+<div>
+<h2 id="materials-title">Материалы</h2>
+<div class="offgrid materials-grid">
+<article class="activity" id="technology">
+<h3><a class="section-link" href="/tech/">Технологии и протоколы</a></h3>
+<p>Интерактивные разборы и примеры.</p>
+</article>
+<article class="activity" id="tools">
+<h3><a class="section-link" href="/tools/">Инструменты</a></h3>
+<p>Утилиты для работы и повседневных задач.</p>
+</article>
+<article class="activity" id="links">
+<h3><a class="section-link" href="/links/">Полезные ссылки</a></h3>
+<p>Документация, статьи и другие ресурсы.</p>
+</article>
+</div>
+</div>
+</section>
+<section class="shell" id="shell" aria-label="Интерактивный терминал"><div id="history" class="shell-history" role="status" aria-live="polite"></div><form id="command" class="command-line"><label for="input">visitor@xh4l3:~ $</label><input id="input" name="command" aria-label="Команда терминала" placeholder="help" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120"><button aria-label="Выполнить команду" type="submit">↵</button></form><div class="hint">Маленькая консоль. Попробуйте help.</div></section>
+</main><footer class="home-footer site-width"><span>xh4l3 © 2026</span><a href="#contacts">Контакты<span class="accent" aria-hidden="true"> _</span></a></footer>
+<script is:inline>
+const form=document.querySelector('#command'),input=document.querySelector('#input'),history=document.querySelector('#history');
+const commands={help:'Доступно: whoami, about, offline, contact, clear',whoami:'xh4l3 — сетевой инженер. 17 лет опыта.',about:'Сети и автоматизация инфраструктуры. Wi-Fi, FreeBSD.',offline:'Бегун-марафонец, велосипедист, немного гитарист и фотограф. Печатаю на 3D принтере.',contact:document.querySelector('#contact-details').innerText};
+form.addEventListener('submit',e=>{e.preventDefault();const raw=input.value.trim(),cmd=raw.toLowerCase();if(!raw)return;if(cmd==='clear'){history.textContent='';}else{const lines=history.textContent.split('\n').slice(-12).join('\n');history.textContent=lines+(lines?'\n':'')+'$ '+raw+'\n'+(commands[cmd]||'Команда не найдена. Введите help.')+'\n';}input.value='';});
+</script>
+</body></html>

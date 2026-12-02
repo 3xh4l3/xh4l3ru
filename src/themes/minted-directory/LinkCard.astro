@@ -1,0 +1,43 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  entry: CollectionEntry<'links'>;
+}
+
+const { title, url, description, tags } = Astro.props.entry.data;
+const host = new URL(url).hostname;
+---
+
+<a class="link-card" href={url}>
+  <div class="link-card-content">
+    <h2>{title}</h2>
+    <p class="link-domain">{host}</p>
+    {description && <p class="link-description">{description}</p>}
+    {tags.length > 0 && (
+      <ul class="link-tags" aria-label="Теги">
+        {tags.map((tag) => <li>{tag}</li>)}
+      </ul>
+    )}
+  </div>
+</a>
+
+<style>
+  .link-card {
+    display: block;
+    height: 100%;
+    padding: 1.15rem 1.25rem;
+    background: var(--site-surface);
+    border: 1px solid var(--site-line);
+    border-radius: var(--site-radius);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .link-card:hover { border-color: var(--site-accent); }
+  h2 { margin: 0; font-size: 20px; }
+  p { color: var(--site-text-soft); }
+  .link-domain { margin: 0.15rem 0 0; color: var(--site-muted); font: 400 12px/1.5 var(--site-mono); }
+  .link-description { margin: 0.7rem 0 0; }
+  .link-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.85rem 0 0; padding: 0; list-style: none; }
+  .link-tags li { padding: 0.12rem 0.5rem; border: 1px solid var(--site-line); color: var(--site-muted); font: 400 11px/1.7 var(--site-mono); }
+</style>

@@ -1,0 +1,190 @@
+---
+import SiteHeader from '../components/SiteHeader.astro';
+import WifiBackdrop from '../components/WifiBackdrop.astro';
+import DocsSidebar from '../themes/stratus/DocsSidebar.astro';
+import '../themes/stratus/styles/style.css';
+import type { DocsNav } from '../lib/docs';
+
+interface Props {
+  nav: DocsNav;
+  title: string;
+  description?: string;
+  hasToc: boolean;
+}
+
+const { nav, title, description, hasToc } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="ru" data-theme="dark" class="docs-page">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} — xh4l3</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="canonical" href={canonical} />
+    <style is:inline>@layer reset, base, pagefind, components, page-sections, utils, overrides;</style>
+    <link rel="stylesheet" href="/assets/site.css" />
+    {import.meta.env.PROD && <link rel="stylesheet" href="/pagefind/pagefind-component-ui.css" />}
+  </head>
+  <body>
+    <WifiBackdrop />
+    <a class="skip-link" href="#main-content">К содержимому</a>
+    <SiteHeader class="docs-topbar">
+      <button slot="controls" type="button" class="docs-menu" aria-expanded="false" aria-controls="docs-sidebar">Разделы</button>
+    </SiteHeader>
+    <div class:list={['docs-shell', hasToc && 'has-toc']}>
+      <DocsSidebar nav={nav} pathname={Astro.url.pathname} />
+      {hasToc && <aside class="docs-toc-rail site-width"><slot name="toc" /></aside>}
+      <main class="docs-main site-page site-width" id="main-content" tabindex="-1">
+        <div data-pagefind-body>
+          <slot name="heading" />
+          {import.meta.env.PROD && (
+            <details class="docs-search-panel" data-pagefind-ignore>
+              <summary>Поиск по разборам и инструментам</summary>
+              <pagefind-config bundle-path="/pagefind/"></pagefind-config>
+              <pagefind-input placeholder="Что найти?"></pagefind-input>
+              <pagefind-summary default-message="Введите запрос."></pagefind-summary>
+              <pagefind-results></pagefind-results>
+            </details>
+          )}
+          <slot />
+        </div>
+      </main>
+    </div>
+    <footer class="docs-footer site-width"><a href="/#materials">Все материалы</a></footer>
+    {import.meta.env.PROD && (
+      <script is:inline src="/pagefind/pagefind-component-ui.js" defer></script>
+    )}
+  </body>
+</html>
+
+<script>
+  const menu = document.querySelector<HTMLButtonElement>('.docs-menu');
+  const navToggle = document.querySelector<HTMLInputElement>('#docs-nav-toggle');
+  const closeButton = document.querySelector<HTMLButtonElement>('[data-docs-close]');
+
+  if (menu && navToggle && closeButton) {
+    const setMenu = (open: boolean) => {
+      navToggle.checked = open;
+      menu.setAttribute('aria-expanded', String(open));
+      (open ? closeButton : menu).focus();
+    };
+
+    menu.addEventListener('click', () => setMenu(!navToggle.checked));
+    closeButton.addEventListener('click', () => setMenu(false));
+    navToggle.addEventListener('change', () => setMenu(navToggle.checked));
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && navToggle.checked) setMenu(false);
+    });
+  }
+</script>
+
+<style is:global>
+  html.docs-page {
+    --color-bg: var(--site-bg);
+    --color-bg-surface: var(--site-surface);
+    --color-bg-muted: var(--site-surface-raised);
+    --color-bg-code: var(--site-surface-raised);
+    --color-code-bg: var(--site-surface);
+    --color-code-border: var(--site-line);
+    --color-text: var(--site-fg);
+    --color-text-strong: var(--site-fg);
+    --color-text-muted: var(--site-text-soft);
+    --color-text-faint: var(--site-muted);
+    --color-border: var(--site-line);
+    --color-border-strong: var(--site-line-strong);
+    --color-border-inputs: var(--site-line-strong);
+    --accent-dark: var(--site-accent);
+    --accent-dark-hover: var(--site-accent-hover);
+    --font-body: var(--site-serif);
+    --font-headings: var(--site-serif);
+    --font-mono: var(--site-mono);
+    --docs-topbar-height: var(--site-header-height);
+    --docs-footer-height: 4.5rem;
+    --docs-sidebar-max-width: 460px;
+    --docs-toc-width: 11rem;
+  }
+  html.docs-page, html.docs-page body { overflow-x: clip; }
+
+  @layer page-sections {
+    .docs-topbar {
+      position: sticky;
+      z-index: var(--layer-5);
+      top: 0;
+      background: color-mix(in srgb, var(--site-bg) 92%, transparent);
+      backdrop-filter: blur(8px);
+    }
+    .docs-footer a { color: var(--color-text-muted); }
+    .docs-footer a:hover { color: var(--color-accent); }
+    .docs-menu {
+      display: block;
+      padding: 0.25rem 0.55rem;
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--site-radius);
+      background: var(--site-surface);
+      color: var(--color-text);
+      cursor: pointer;
+    }
+    .docs-sidebar-drawer-close { background: transparent; font-size: 1.3rem; }
+    .docs-main { grid-area: main; min-width: 0; }
+    .docs-sidebar { font-family: var(--site-mono); }
+    .docs-main :is(h2,h3) { scroll-margin-block-start: calc(var(--docs-topbar-height) + 1rem); }
+    .docs-toc-rail { grid-area: toc; min-width: 0; padding-block-start: var(--site-page-space); }
+    .docs-search-panel {
+      --pf-text: var(--color-text);
+      --pf-text-secondary: var(--color-text-muted);
+      --pf-text-muted: var(--color-text-muted);
+      --pf-background: var(--color-bg-surface);
+      --pf-border: var(--color-border-strong);
+      --pf-border-focus: var(--color-accent);
+      --pf-hover: var(--color-bg-muted);
+      --pf-mark: var(--color-accent);
+      --pf-font: var(--site-serif);
+      margin-block-end: 1.5rem;
+      color: var(--color-text-muted);
+    }
+    .docs-search-panel summary { cursor: pointer; }
+    pagefind-input { margin-block-start: 0.7rem; }
+    .docs-footer {
+      border-top: 1px solid var(--site-line);
+      padding-block: 22px 25px;
+      font: 400 12px/1.7 var(--site-mono);
+    }
+    .skip-link { position: fixed; top: 0.5rem; left: 0.5rem; transform: translateY(-200%); }
+    .skip-link:focus { z-index: var(--layer-8); transform: none; background: var(--color-bg); padding: 0.5rem; }
+
+    /* Match the drawer breakpoint in DocsSidebar.astro. */
+    @media (width >= 1440px) {
+      .docs-menu { display: none; }
+      .docs-shell {
+        display: grid;
+        grid-template-areas: "sidebar toc" "sidebar main";
+        grid-template-columns: minmax(0, 1fr) var(--site-max-width);
+        grid-template-rows: auto 1fr;
+        max-width: calc(var(--docs-sidebar-max-width) + var(--site-max-width));
+        margin-inline: auto;
+      }
+    }
+
+    @media (width >= 1840px) {
+      .docs-shell.has-toc {
+        grid-template-areas: "sidebar main toc";
+        grid-template-columns: minmax(0, 1fr) var(--site-max-width) var(--docs-toc-width);
+        grid-template-rows: auto;
+        max-width: calc(var(--docs-sidebar-max-width) + var(--site-max-width) + var(--docs-toc-width));
+      }
+      .docs-toc-rail { padding: 0 1rem 0 0; }
+      .docs-toc-rail .toc-sidebar { display: block; }
+      .docs-toc-rail .toc-disclosure { display: none; }
+      .docs-toc-rail > .toc {
+        position: sticky;
+        top: var(--docs-topbar-height);
+        max-height: calc(100dvh - var(--docs-topbar-height));
+        overflow-y: auto;
+        padding-block: var(--site-page-space);
+      }
+    }
+  }
+</style>
