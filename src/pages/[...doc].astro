@@ -22,8 +22,8 @@ interface Props {
 
 const { entry, nav, entries } = Astro.props;
 const { Content, headings } = await render(entry);
-const section = entry.id.split('/')[0];
-const isIndex = entry.id === `${section}/index`;
+const isIndex = entry.id.endsWith('/index');
+const section = entry.id.replace(/\/index$/, '');
 const children = isIndex ? sectionEntries(entries, section) : [];
 const tocHeadings = headings.filter(({ depth }) => depth === 2 || depth === 3);
 ---

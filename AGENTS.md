@@ -15,6 +15,7 @@
 | `/` | [src/pages/index.astro](src/pages/index.astro) и [src/styles/home.css](src/styles/home.css) | Главная страница и клиентский терминал. |
 | `/tech/`, `/tools/` и страницы материалов | [src/content/docs](src/content/docs), файлы `.md` или `.mdx` в папке раздела | [Общий маршрут](src/pages/[...doc].astro) генерирует страницы, [docs.ts](src/lib/docs.ts) — списки и боковое меню из той же коллекции. Заголовки H2 и H3 образуют оглавление. Для меню и оглавления используются локальные компоненты Stratus. |
 | `/demos/<имя>.html` | [public/demos](public/demos) | Готовый HTML копируется в сборку. [HtmlDemo](src/components/HtmlDemo.astro) открывает тот же файл в iframe на странице материала. |
+| `/demos/<имя>/` | [src/pages/demos](src/pages/demos) | Отдельная страница на Astro использует тот же интерактивный компонент, что и материал. |
 | `/links/` | [src/content/links.yaml](src/content/links.yaml) | [Страница каталога](src/pages/links.astro) собирает карточки из коллекции `links` и фильтрует их в браузере. Компонент карточки адаптирован из Minted Directory. |
 | `/photos/`, `/photos/<альбом>/` | [src/content/photos](src/content/photos), папка на альбом с фотографиями и необязательным `index.md` | [photos.ts](src/lib/photos.ts) собирает альбомы из файлов и метаданных. Просмотр фотографий использует компоненты Simple Photo Gallery. |
 

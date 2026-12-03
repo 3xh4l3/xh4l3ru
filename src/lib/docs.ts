@@ -26,28 +26,48 @@ export function getDocs() {
 }
 
 export function sectionEntries(entries: CollectionEntry<'docs'>[], section: string) {
+  const prefix = `${section}/`;
   return entries
-    .filter(({ id }) => id.startsWith(`${section}/`) && id !== `${section}/index`)
+    .filter(({ id }) => {
+      const path = id.replace(/\/index$/, '');
+      return path.startsWith(prefix) && !path.slice(prefix.length).includes('/');
+    })
     .sort((a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title, 'ru'));
+}
+
+function navPage(entry: CollectionEntry<'docs'>): NavPage {
+  return {
+    href: docHref(entry.id),
+    title: entry.data.title,
+    order: entry.data.order,
+    children: [],
+  };
 }
 
 export function getDocsNav(entries: CollectionEntry<'docs'>[]): DocsNav {
   return {
     lead: [{ href: '/', title: 'На главную', order: 0, children: [] }],
-    groups: sections.map(({ id, name }) => ({
-      name,
-      collapsed: true,
-      pages: [{
+    groups: sections.map(({ id, name }) => {
+      const overview: NavPage = {
         href: `/${id}/`,
         title: 'Обзор',
         order: 0,
-        children: sectionEntries(entries, id).map((entry) => ({
-          href: docHref(entry.id),
-          title: entry.data.title,
-          order: entry.data.order,
-          children: [],
-        })),
-      }],
-    })),
+        children: [],
+      };
+      const pages = [overview];
+
+      for (const entry of sectionEntries(entries, id)) {
+        const page = navPage(entry);
+        if (entry.id.endsWith('/index')) {
+          const subsection = entry.id.replace(/\/index$/, '');
+          page.children = sectionEntries(entries, subsection).map(navPage);
+          pages.push(page);
+        } else {
+          overview.children.push(page);
+        }
+      }
+
+      return { name, collapsed: true, pages };
+    }),
   };
 }

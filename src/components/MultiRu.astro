@@ -1,0 +1,314 @@
+---
+import { channelWidths, getAllocation, initialMode, initialWidth, modes } from '../lib/multi-ru';
+
+interface Props {
+  standalone?: boolean;
+}
+
+const { standalone = false } = Astro.props;
+const SectionHeading = standalone ? 'h2' : 'h3';
+const CardHeading = standalone ? 'h3' : 'h4';
+const initial = getAllocation(initialWidth, initialMode);
+const initialBand = initial.band!;
+---
+
+<div class:list={['multi-ru-demo', { 'is-embedded': !standalone }]} data-multi-ru>
+  <p>Сравните, как Wi-Fi 5, Wi-Fi 6 и Wi-Fi 7 распределяют канал между двумя клиентами.</p>
+  {!standalone && <p><a href="/demos/multi-ru/">Открыть демо отдельно</a></p>}
+
+  <section class="lab" aria-label="Интерактивная схема распределения RU">
+    <div class="toolbar" data-controls hidden>
+      <div class="control">
+        <div class="control-label" aria-hidden="true">Ширина канала</div>
+        <div class="switch" role="group" aria-label="Ширина канала">
+          {channelWidths.map((width) => (
+            <button type="button" data-channel-width={width} aria-pressed={width === initialWidth}>
+              {width} МГц
+            </button>
+          ))}
+        </div>
+      </div>
+      <div class="control">
+        <div class="control-label" aria-hidden="true">Режим</div>
+        <div class="switch" role="group" aria-label="Режим">
+          {modes.map(({ value, label, description }) => (
+            <button type="button" data-mode={value} aria-pressed={value === initialMode}>
+              {label}<span>{description}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <div class="screen-header">
+        <SectionHeading class="section-title" data-output="title">{initial.title}</SectionHeading>
+        <p class="frame" data-output="frame">{initial.frame}</p>
+      </div>
+
+      <div class="legacy-band" data-legacy-band hidden>
+        <div>
+          <div class="axis-label">Сначала · PPDU 1</div>
+          <div class="block" data-owner="A"><b>Клиент A</b><small>весь канал</small></div>
+        </div>
+        <div>
+          <div class="axis-label">Затем · PPDU 2</div>
+          <div class="block" data-owner="B"><b>Клиент B</b><small>весь канал</small></div>
+        </div>
+      </div>
+      <div data-ofdma>
+        <div class="band" data-band role="img" aria-label={initialBand.description} style={`--ru-tracks: ${initialBand.tracks}`}>
+          {initialBand.blocks.map(({ size, owner }) => (
+            <div class="block" data-block data-owner={owner || 'idle'} aria-hidden="true">
+              <b>{size}</b><small>{owner || '—'}</small>
+            </div>
+          ))}
+        </div>
+        <div class="axis axis-label" aria-hidden="true"><span>Ниже по частоте</span><span>Выше по частоте →</span></div>
+      </div>
+      <ul class="legend">
+        <li><span class="key" data-owner="A" aria-hidden="true"></span>Клиент A</li>
+        <li><span class="key" data-owner="B" aria-hidden="true"></span>Клиент B</li>
+        <li data-idle-key><span class="key" data-owner="idle" aria-hidden="true"></span>Свободный RU</li>
+      </ul>
+    </div>
+
+    <div class="result" aria-live="polite" aria-atomic="true">
+      <div>
+        <p class="metric-label" data-output="metric">{initial.metric}</p>
+        <p class="metric"><strong data-output="total">{initial.total}</strong> <span data-output="unit">{initial.unit}</span></p>
+      </div>
+      <div>
+        <p class="formula" data-output="formula">{initial.formula}</p>
+        <p data-output="explanation">{initial.explanation}</p>
+      </div>
+    </div>
+  </section>
+  <p class="hint" data-output="hint">{initial.hint}</p>
+  <p class="hint" data-static-note>Показан Multi-RU в канале 80 МГц. Для переключения режимов нужен JavaScript.</p>
+
+  <section class="details-section">
+    <SectionHeading class="section-title">Что означают блоки и строки</SectionHeading>
+    <div class="cards">
+      <article class="card">
+        <p class="term">RU · Resource Unit</p>
+        <CardHeading class="card-title">Один блок на схеме</CardHeading>
+        <p>Каждый блок в режиме OFDMA — это группа поднесущих (тонов), которую точка отдаёт клиенту. Например, в RU на 242 тона часть поднесущих несёт данные, а часть служит пилотами и помогает приёмнику отслеживать сигнал.</p>
+      </article>
+      <article class="card">
+        <p class="term">MRU · Multiple Resource Units</p>
+        <CardHeading class="card-title">Несколько блоков у одного клиента</CardHeading>
+        <p>В Wi-Fi 6 точка может дать клиенту один RU на передачу. В Wi-Fi 7 она может дать ему сразу несколько. Какие блоки можно объединить, зависит от их размера и места в канале.</p>
+      </article>
+      <article class="card">
+        <p class="term">PPDU · Физический уровень</p>
+        <CardHeading class="card-title">Одна строка — одна передача</CardHeading>
+        <p>Два цвета в одной строке означают, что ноутбук и телефон принимают данные одновременно. Такое распределение действует до конца физического кадра (PPDU). Для следующего кадра точка может выбрать другое.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="details-section">
+    <SectionHeading class="section-title">Справочник</SectionHeading>
+    <ul class="reference">
+      <li>
+        <strong>А разве Wi-Fi 5 не умел передавать обоим сразу?</strong>
+        <p>Умел, если точка и клиенты поддерживали downlink MU-MIMO. В этом режиме точка отправляет данные ноутбуку и телефону одновременно, на одних и тех же частотах. У каждого свой пространственный поток. RU для этого не нужны. На схеме для Wi-Fi 5 выбран более простой случай — по одному получателю за передачу.</p>
+      </li>
+      <li>
+        <strong>Какие RU можно объединять?</strong>
+        <p>Для малых RU есть две пары — 52 + 26 и 106 + 26 тонов. Крупные RU тоже объединяются между собой, например 484 + 242 или 996 + 484. Точка выбирает из сочетаний, которые стандарт разрешает для данной ширины канала и расположения блоков.</p>
+      </li>
+      <li>
+        <strong>Ноутбук скачает файл на 50% быстрее?</strong>
+        <p>У ноутбука действительно стало на 50% больше тонов в этой передаче, а у телефона остались те же 242. Чтобы оценить скорость загрузки, нужно ещё знать, сколько данных несёт каждый символ, сколько пространственных потоков работает и как часто точка выделяет ноутбуку эфир. Если появится третий клиент, свободный RU может достаться ему.</p>
+      </li>
+      <li>
+        <strong>Как это связано с Preamble Puncturing и MLO?</strong>
+        <p>При <strong>puncturing</strong> точка пропускает часть канала. В оставшейся полосе она может собрать крупный MRU из разрешённых блоков. В примере для 80 МГц между двумя RU ноутбука точка передаёт данные телефону. Этот участок используется, поэтому здесь puncturing не нужен.</p>
+        <p>С <strong>MLO (Multi-Link Operation)</strong> устройство может работать по нескольким радиолиниям. В нашем примере достаточно одной — оба RU ноутбука находятся в одном канале.</p>
+      </li>
+      <li>
+        <strong>А если передают сами клиенты?</strong>
+        <p>Multi-RU работает и в эту сторону. Точка отправляет управляющий кадр (Trigger frame) и указывает, кому какие RU достались. Затем клиенты одновременно передают данные точке, каждый на своих поднесущих.</p>
+      </li>
+      <li>
+        <strong>Технические источники</strong>
+        <ul>
+          <li>Чем различаются OFDM, MU-MIMO и OFDMA. <a href="https://www.cisco.com/c/en/us/products/collateral/wireless/white-paper-c11-740788.pdf#page=6">Cisco · IEEE 802.11ax: The Sixth Generation of Wi-Fi, рисунок 4</a></li>
+          <li>Виды MRU и пример для канала 20 МГц. <a href="https://www.mathworks.com/help/wlan/ug/802-11be-waveform-generation.html">MathWorks · 802.11be Waveform Generation</a></li>
+          <li>Откуда взялась схема 484 + 242 для 80 МГц. В таблице это шаблон MRU-3 с индексами RU Allocation 112–119. <a href="https://helpfiles.keysight.com/csg/m9484/Content/WLAN/802%2011be%20RU%20Allocation%20Subfield.htm">Keysight · 802.11be RU Allocation Subfield</a></li>
+          <li>Какие блоки можно объединить в канале 80 МГц. <a href="https://cdn.rohde-schwarz.com.cn/pws/dl_downloads/premiumdownloads/premium_dl_pdm_downloads/3684_0453_82/Wi-Fi-7-for-extreme-high-throughput_po_en_3684-0453-82_v0101.pdf">Rohde &amp; Schwarz · Wi-Fi 7 for extreme high throughput</a></li>
+        </ul>
+      </li>
+    </ul>
+  </section>
+</div>
+
+<script>
+  import { type ChannelWidth, type Mode, getAllocation, initialMode, initialWidth } from '../lib/multi-ru';
+
+  type Output = keyof Omit<ReturnType<typeof getAllocation>, 'band'>;
+
+  for (const demo of document.querySelectorAll('[data-multi-ru]')) {
+    const controls = demo.querySelector<HTMLElement>('[data-controls]')!;
+    const staticNote = demo.querySelector<HTMLElement>('[data-static-note]')!;
+    const outputs = demo.querySelectorAll<HTMLElement>('[data-output]');
+    const widthButtons = controls.querySelectorAll<HTMLButtonElement>('[data-channel-width]');
+    const modeButtons = controls.querySelectorAll<HTMLButtonElement>('[data-mode]');
+    const legacy = demo.querySelector<HTMLElement>('[data-legacy-band]')!;
+    const ofdma = demo.querySelector<HTMLElement>('[data-ofdma]')!;
+    const band = demo.querySelector<HTMLElement>('[data-band]')!;
+    const blocks = [...band.querySelectorAll<HTMLElement>('[data-block]')];
+    const idleKey = demo.querySelector<HTMLElement>('[data-idle-key]')!;
+    let width: ChannelWidth = initialWidth;
+    let mode: Mode = initialMode;
+
+    const render = () => {
+      const allocation = getAllocation(width, mode);
+      const layout = allocation.band;
+      legacy.hidden = Boolean(layout);
+      ofdma.hidden = !layout;
+      idleKey.hidden = !layout;
+      for (const output of outputs) output.textContent = String(allocation[output.dataset.output as Output]);
+      for (const button of widthButtons) button.setAttribute('aria-pressed', String(Number(button.dataset.channelWidth) === width));
+      for (const button of modeButtons) button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
+
+      if (layout) {
+        band.style.setProperty('--ru-tracks', layout.tracks);
+        band.setAttribute('aria-label', layout.description);
+        blocks.forEach((element, index) => {
+          const block = layout.blocks[index];
+          element.dataset.owner = block.owner || 'idle';
+          element.querySelector('b')!.textContent = String(block.size);
+          element.querySelector('small')!.textContent = block.owner || '—';
+        });
+      }
+    };
+
+    for (const button of widthButtons) {
+      button.addEventListener('click', () => {
+        width = Number(button.dataset.channelWidth) as ChannelWidth;
+        render();
+      });
+    }
+    for (const button of modeButtons) {
+      button.addEventListener('click', () => {
+        mode = button.dataset.mode as Mode;
+        render();
+      });
+    }
+    staticNote.hidden = true;
+    controls.hidden = false;
+  }
+</script>
+
+<style>
+  .multi-ru-demo {
+    --ru-a-surface: color-mix(in srgb, var(--site-accent) 20%, var(--site-surface));
+    --ru-b-ink: #b8d7e9;
+    --ru-b-line: #719bb8;
+    --ru-b-surface: #243746;
+    --ru-heading-color: var(--site-fg);
+    --ru-heading-weight: 650;
+    --ru-section-size: 1.25rem;
+    --ru-card-size: 1rem;
+    color: var(--site-fg);
+    font: 400 .9rem/1.6 var(--site-sans);
+  }
+  :global([data-theme="light"]) .multi-ru-demo {
+    --ru-b-ink: #254d64;
+    --ru-b-line: #4a7190;
+    --ru-b-surface: #dce8f1;
+  }
+  .multi-ru-demo.is-embedded {
+    --ru-heading-color: var(--site-text-soft);
+    --ru-heading-weight: 500;
+    --ru-section-size: 1.0625rem;
+    --ru-card-size: .9375rem;
+  }
+  .multi-ru-demo [hidden] { display: none; }
+  .multi-ru-demo :is(p, li) { color: var(--site-text-soft); font-size: inherit; line-height: inherit; }
+  .multi-ru-demo p { margin: 0 0 .75rem; }
+  .multi-ru-demo a { color: var(--site-accent); text-decoration: underline; text-underline-offset: .18em; }
+  .multi-ru-demo :focus-visible { outline: 2px solid var(--site-accent); outline-offset: 3px; }
+  .multi-ru-demo :is(.section-title, .card-title) {
+    margin: 0 0 .65rem;
+    color: var(--ru-heading-color);
+    font: var(--ru-heading-weight) var(--ru-section-size)/1.3 var(--site-sans);
+  }
+  .multi-ru-demo .card-title { font-size: var(--ru-card-size); }
+  .lab, .card {
+    min-width: 0;
+    border: 1px solid var(--site-line);
+    border-radius: var(--site-radius);
+    background: var(--site-surface);
+  }
+  .lab { padding: clamp(.75rem, 3vw, 1.25rem); }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem 1rem; margin-bottom: .85rem; }
+  .control { min-width: 0; }
+  .control-label, .metric-label { margin-bottom: .28rem; color: var(--site-text-soft); font-size: .8rem; font-weight: 600; }
+  .switch { display: flex; flex-wrap: wrap; gap: 2px; padding: 3px; border: 1px solid var(--site-line-strong); border-radius: var(--site-radius); background: var(--site-bg); }
+  .switch button {
+    min-height: 2rem;
+    padding: .3rem .5rem;
+    border: 1px solid transparent;
+    border-radius: calc(var(--site-radius) - 2px);
+    background: transparent;
+    color: var(--site-fg);
+    font: 600 .8rem/1.25 var(--site-sans);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .switch button span { display: block; font-size: .68rem; font-weight: 400; }
+  .switch button:hover { color: var(--site-accent); }
+  .switch button[aria-pressed="true"] { border-color: var(--site-accent); background: var(--ru-a-surface); color: var(--site-accent); }
+  .screen { padding: clamp(.5rem, 2vw, .85rem); border: 1px solid var(--site-line); border-radius: var(--site-radius); background: var(--site-bg); }
+  .screen-header, .axis { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem .75rem; }
+  .screen-header { margin-bottom: .7rem; }
+  .screen-header :is(.section-title, .frame) { margin: 0; }
+  .screen-header .frame, .axis-label { color: var(--site-muted); font-size: .75rem; }
+  .band { display: grid; grid-template-columns: var(--ru-tracks); gap: clamp(2px, .7vw, 5px); }
+  .legacy-band { display: grid; gap: .5rem; }
+  .legacy-band .block { min-height: 2.45rem; flex-direction: row; gap: .4rem; }
+  .axis { margin-top: .25rem; }
+  .block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 3.2rem;
+    border: 1px solid;
+    border-radius: calc(var(--site-radius) - 2px);
+    font-size: clamp(.7rem, 2.5vw, .95rem);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.3;
+  }
+  .block small { font-size: .75em; }
+  [data-owner="A"] { color: var(--site-accent); border-color: var(--site-accent); background: var(--ru-a-surface); }
+  [data-owner="B"] { color: var(--ru-b-ink); border-color: var(--ru-b-line); background: var(--ru-b-surface); }
+  [data-owner="idle"] { color: var(--site-text-soft); border-color: var(--site-line-strong); background: repeating-linear-gradient(135deg, var(--site-surface) 0 3px, var(--site-surface-raised) 3px 7px); }
+  .legend { display: flex; flex-wrap: wrap; gap: .3rem .85rem; margin: .65rem 0 0; padding: 0; list-style: none; }
+  .legend li { display: inline-flex; gap: .3rem; align-items: center; font-size: .74rem; }
+  .key { width: .72rem; height: .72rem; border: 1px solid; border-radius: 3px; }
+  .result { display: grid; grid-template-columns: minmax(7.5rem, .5fr) minmax(0, 1fr); align-items: start; gap: .5rem 1rem; margin-top: .85rem; }
+  .result p { margin: 0; }
+  .result .metric-label { font-size: .8rem; }
+  .metric strong { color: var(--site-accent); font-size: 1.35rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .result .formula { color: var(--site-text-soft); font-weight: 600; margin-bottom: .15rem; }
+  .multi-ru-demo .hint { margin: .55rem 0 0; color: var(--site-muted); font-size: .78rem; }
+  .details-section { margin-top: 1.8rem; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .7rem; }
+  .card { padding: .8rem; }
+  .card p:last-child { margin-bottom: 0; }
+  .card .term { margin-bottom: .3rem; color: var(--site-muted); font-size: .75rem; }
+  .reference { margin: 0; padding-inline-start: 1.2rem; list-style: disc; }
+  .reference > li + li { margin-top: .8rem; }
+  .reference li > p { margin: .15rem 0 0; }
+  .reference ul { margin: .2rem 0 0; padding-inline-start: 1rem; list-style: circle; }
+  .reference ul li + li { margin-top: .25rem; }
+  @media (max-width: 480px) {
+    .result { grid-template-columns: 1fr; }
+  }
+</style>

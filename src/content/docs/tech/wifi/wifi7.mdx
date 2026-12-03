@@ -1,0 +1,25 @@
+---
+title: Wi-Fi 7
+description: Обзор Wi-Fi 7
+---
+
+import MultiRu from '../../../../components/MultiRu.astro';
+import PreamblePuncturing from '../../../../components/PreamblePuncturing.astro';
+
+## Что нового
+
+- **Multi-Link Operation (MLO)**: Позволяет устройству подключаться к нескольким частотам одновременно, чтобы увеличить пропускную способность, снизить задержку или сделать передачу данных плавнее, если одна из частот загружена.
+- **320 MHz Ultra-Wide Channels**: Doubles maximum channel width compared to Wi-Fi 6/6E's 160 MHz (primarily on the 6 GHz band), allowing much higher throughput.
+- **4096-QAM (4K-QAM)**: Packs more data into each signal transmission—roughly 20% higher peak data rates than Wi-Fi 6's 1024-QAM under strong signal conditions.
+- **Preamble Puncturing**: Blocks out interference on a specific slice of a wide channel while keeping the rest of the channel active, instead of wasting the whole channel.
+- **Multi-RU (Multiple Resource Units)**: Assigns multiple resource units to a single client to improve spectrum efficiency and device handling.
+
+
+
+## Preamble Puncturing
+
+<PreamblePuncturing />
+
+## Multi-RU
+
+<MultiRu />
