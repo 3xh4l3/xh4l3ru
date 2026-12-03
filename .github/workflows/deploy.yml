@@ -50,7 +50,7 @@ jobs:
       contents: write
     environment:
       name: production
-      url: https://xh4l3.ru:8443/
+      url: https://xh4l3.ru/
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -78,7 +78,7 @@ jobs:
 
           for attempt in {1..40}; do
             http=$(curl -fsS --max-time 8 http://xh4l3.ru/site-version.txt || true)
-            https=$(curl -fsS --max-time 8 https://xh4l3.ru:8443/site-version.txt || true)
+            https=$(curl -fsS --max-time 8 https://xh4l3.ru/site-version.txt || true)
             if [[ "$http" == "$GITHUB_SHA" && "$https" == "$GITHUB_SHA" ]]; then
               echo "Published $GITHUB_SHA over HTTP and HTTPS"
               exit 0
