@@ -107,7 +107,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     --docs-topbar-height: var(--site-header-height);
     --docs-footer-height: 4.5rem;
     --docs-sidebar-max-width: 460px;
-    --docs-toc-width: 11rem;
   }
   html.docs-page, html.docs-page body { overflow-x: clip; }
 
@@ -174,12 +173,18 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     @media (width >= 1840px) {
       .docs-shell.has-toc {
         grid-template-areas: "sidebar main toc";
-        grid-template-columns: minmax(0, 1fr) var(--site-max-width) var(--docs-toc-width);
+        grid-template-columns: minmax(0, 1fr) var(--site-max-width) minmax(0, 1fr);
         grid-template-rows: auto;
-        max-width: calc(var(--docs-sidebar-max-width) + var(--site-max-width) + var(--docs-toc-width));
+        max-width: calc(var(--site-max-width) + 2 * var(--docs-sidebar-max-width));
       }
-      .docs-toc-rail { padding: 0 1rem 0 0; }
-      .docs-toc-rail .toc-sidebar { display: block; }
+      .docs-toc-rail {
+        --site-gutter: 0px;
+        padding-block-start: 0;
+      }
+      .docs-toc-rail .toc-sidebar {
+        display: block;
+        padding-inline: var(--spacing-md);
+      }
       .docs-toc-rail .toc-disclosure { display: none; }
       .docs-toc-rail > .toc {
         position: sticky;
