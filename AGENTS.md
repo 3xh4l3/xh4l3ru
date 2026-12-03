@@ -31,7 +31,7 @@
 
 ### Публикация
 
-Для публикации используй результат `npm run build` целиком, включая `_astro/`, `assets/`, `demos/` и `pagefind/`. Nginx в Docker Compose раздаёт статику по HTTP на порту 80 и HTTPS на 8443. Канонический HTTPS-адрес берётся из `site` в конфигурации Astro.
+Для публикации используй результат `npm run build` целиком, включая `_astro/`, `assets/`, `demos/` и `pagefind/`. Nginx в Docker Compose раздаёт статику по HTTP на порту 80 и HTTPS на 443. Канонический HTTPS-адрес берётся из `site` в конфигурации Astro.
 
 Пуш в `main` запускает [GitHub Actions](.github/workflows/deploy.yml). Workflow проверяет и собирает сайт, публикует архив в релизе `site-build` и сверяет опубликованный SHA по `/site-version.txt` через HTTP и HTTPS. Сервер по таймеру скачивает архив, сверяет SHA-256 и обновляет статику. [Скрипт деплоя](deploy/pull-release.py) возвращает предыдущую сборку при ошибке проверки.
 
