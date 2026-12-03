@@ -12,5 +12,37 @@ const { class: className } = Astro.props;
   <slot name="controls" />
   <a class="site-brand" href="/" aria-label="xh4l3 — на главную"><span>~/</span>xh4l3</a>
   <slot />
-  <SiteNav />
+  <div class="site-header-links">
+    <SiteNav />
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Светлая тема" aria-pressed="false" title="Светлая тема" hidden>
+      <span class="theme-sun" aria-hidden="true">☼</span>
+      <span class="theme-moon" aria-hidden="true">☾</span>
+    </button>
+  </div>
 </header>
+
+<style>
+  .theme-toggle {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 32px;
+    block-size: 32px;
+    padding: 0;
+    border: 1px solid var(--site-line-strong);
+    border-radius: var(--site-radius);
+    background: var(--site-surface);
+    color: var(--site-fg);
+    cursor: pointer;
+    font: 20px/1 system-ui, sans-serif;
+  }
+
+  .theme-toggle:hover {
+    background: var(--site-surface-raised);
+    color: var(--site-accent);
+  }
+
+  .theme-toggle[hidden], .theme-moon { display: none; }
+  .theme-toggle[aria-pressed="true"] .theme-sun { display: none; }
+  .theme-toggle[aria-pressed="true"] .theme-moon { display: block; }
+</style>

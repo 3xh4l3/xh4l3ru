@@ -21,6 +21,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline src="/assets/site-theme.js"></script>
     <title>{title} — xh4l3</title>
     {description && <meta name="description" content={description} />}
     <link rel="canonical" href={canonical} />
@@ -89,6 +90,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     --color-bg-code: var(--site-surface-raised);
     --color-code-bg: var(--site-surface);
     --color-code-border: var(--site-line);
+    --color-code-text: var(--site-fg);
     --color-text: var(--site-fg);
     --color-text-strong: var(--site-fg);
     --color-text-muted: var(--site-text-soft);
@@ -96,8 +98,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     --color-border: var(--site-line);
     --color-border-strong: var(--site-line-strong);
     --color-border-inputs: var(--site-line-strong);
-    --accent-dark: var(--site-accent);
-    --accent-dark-hover: var(--site-accent-hover);
+    --color-accent: var(--site-accent);
+    --color-accent-hover: var(--site-accent-hover);
+    --color-accent-on: var(--site-bg);
     --font-body: var(--site-serif);
     --font-headings: var(--site-serif);
     --font-mono: var(--site-mono);

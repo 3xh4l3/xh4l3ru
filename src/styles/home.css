@@ -75,7 +75,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 30px; }
   font-size: 10px;
   line-height: 1.7;
 }
-.dot { width: 6px; height: 6px; border-radius: 50%; background: #535b4b; }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--site-line-strong); }
 .terminal-bar span:last-child { margin-inline-start: auto; }
 .terminal-body { padding: 23px; }
 .terminal-body p { margin: 0; }

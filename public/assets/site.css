@@ -1,7 +1,6 @@
 @import url("./theme.css");
 
 :root {
-  color-scheme: dark;
   --site-gutter: 40px;
   --site-header-height: 100px;
   --site-page-space: clamp(32px, 5vw, 56px);
@@ -50,10 +49,16 @@ body {
 }
 
 .site-brand span { color: var(--site-accent); }
-.site-header .site-nav { margin-inline-start: auto; color: var(--site-muted); }
+.site-header-links {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 26px);
+  margin-inline-start: auto;
+  color: var(--site-muted);
+}
 .site-header .home-nav { display: flex; margin-inline-start: auto; gap: clamp(12px, 2.4vw, 28px); color: var(--site-muted); }
 .site-header .home-nav a { text-decoration: none; }
-.site-header.has-home-nav .site-nav { margin-inline-start: 0; }
+.site-header.has-home-nav .site-header-links { margin-inline-start: 0; }
 .site-page { padding-block: var(--site-page-space); }
 
 .page-title {
@@ -78,6 +83,7 @@ body {
   opacity: 0.86;
   mask-image: linear-gradient(90deg, #000 0%, #000a 28%, #000a 58%, #000 100%);
 }
+[data-theme="light"] .wifi-background { opacity: 0.72; }
 
 @media (max-width: 800px) {
   :root { --site-gutter: 24px; --site-header-height: 80px; }
@@ -85,11 +91,21 @@ body {
 
 @media (max-width: 680px) {
   .wifi-background { opacity: 0.62; }
+  [data-theme="light"] .wifi-background { opacity: 0.54; }
   .site-header { flex-wrap: wrap; column-gap: 14px; row-gap: 5px; padding-block: 10px; }
-  .site-header.has-home-nav .site-nav, .site-header.docs-topbar .site-nav { flex-basis: 100%; margin-inline-start: 0; }
+  .site-header:is(.has-home-nav, .docs-topbar) .site-header-links {
+    flex-basis: 100%;
+    justify-content: space-between;
+    margin-inline-start: 0;
+  }
 }
 
 @media (max-width: 440px) {
   .site-header { font-size: 11px; }
   .site-header .home-nav { gap: 9px; }
+  .site-header-links {
+    flex-basis: 100%;
+    justify-content: space-between;
+    margin-inline-start: 0;
+  }
 }
