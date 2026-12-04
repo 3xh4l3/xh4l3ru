@@ -6,7 +6,7 @@
 - Стек сборки — Node.js ≥ 22.12, npm, Astro 7, TypeScript, `@astrojs/mdx` для материалов, Astro Content Collections с проверкой полей через Zod. Диапазоны версий зависимостей описаны в [package.json](package.json), точные версии зафиксированы в [package-lock.json](package-lock.json).
 - Pagefind после сборки индексирует содержимое материалов из `[data-pagefind-body]` и пишет индекс в `dist/pagefind/`. Поиск работает в браузере на страницах `/tech/` и `/tools/`. В режиме `npm run dev` интерфейс Pagefind скрыт.
 - Astro Assets и Sharp собирают WebP для галереи. Сетевой фон работает на WebGL 2 через локальную копию Three.js r187. Клиентский код страниц расположен в компонентах Astro и JS-модулях.
-- [SiteHeader](src/components/SiteHeader.astro) и [SiteNav](src/components/SiteNav.astro) общие для страниц Astro. [SiteLayout](src/layouts/SiteLayout.astro) используется в каталоге ссылок и галерее, [DocsLayout](src/layouts/DocsLayout.astro) — в технологических разделах. Общую тему используют оба макета и отдельные HTML-демо.
+- [SiteHeader](src/components/SiteHeader.astro) и [SiteNav](src/components/SiteNav.astro) общие для страниц Astro. [SiteLayout](src/layouts/SiteLayout.astro) используется в каталоге ссылок, галерее и гитарном тренажёре, [DocsLayout](src/layouts/DocsLayout.astro) — в технологических разделах. Общую тему используют оба макета и отдельные HTML-демо.
 
 ### Маршруты и источники
 
@@ -17,6 +17,7 @@
 | `/demos/<имя>.html` | [public/demos](public/demos) | Готовый HTML копируется в сборку. [HtmlDemo](src/components/HtmlDemo.astro) открывает тот же файл в iframe на странице материала. |
 | `/demos/<имя>/` | [src/pages/demos](src/pages/demos) | Отдельная страница на Astro использует тот же интерактивный компонент, что и материал. |
 | `/links/` | [src/content/links.yaml](src/content/links.yaml) | [Страница каталога](src/pages/links.astro) собирает карточки из коллекции `links` и фильтрует их в браузере. Компонент карточки адаптирован из Minted Directory. |
+| `/guitar/` | [Страница тренажёра](src/pages/guitar.astro), [учебные материалы и логика](src/lib/guitar) | Семь экранов практики переключаются через URL-фрагмент. Метроном и гриф используют Web Audio, журнал и настройки сохраняются в браузере. |
 | `/photos/`, `/photos/<альбом>/` | [src/content/photos](src/content/photos), папка на альбом с фотографиями и необязательным `index.md` | [photos.ts](src/lib/photos.ts) собирает альбомы из файлов и метаданных. Просмотр фотографий использует компоненты Simple Photo Gallery. |
 
 Схемы коллекций находятся в [src/content.config.ts](src/content.config.ts), примеры контента и команды запуска — в [README.md](README.md). Адаптированные компоненты тем и их лицензии лежат в [src/themes](src/themes).
@@ -78,7 +79,7 @@
 
 ### Компоновка
 
-- [Общая шапка](src/components/SiteHeader.astro) используется на главной, страницах разделов, материалов и альбомов. Она содержит ссылки на `/tech/`, `/tools/`, `/links/` и `/photos/`. На главной пункты `/about`, `/offline`, `/more` и `/shell` ведут к секциям этой же страницы.
+- [Общая шапка](src/components/SiteHeader.astro) используется на главной, страницах разделов, материалов и альбомов. Она содержит ссылки на `/tech/`, `/tools/`, `/links/`, `/photos/` и `/guitar/`. На главной пункты `/about`, `/offline`, `/more` и `/shell` ведут к секциям этой же страницы.
 - Общая ширина шапки и основного содержимого ограничена `1160px`. Боковые отступы — `40px`, на ширине до `800px` включительно — `24px`. Минимальная высота шапки на этих ширинах — соответственно `100px` и `80px`.
 - На широком экране слева идут представление и окно терминала. Справа обе строки занимает [портрет](public/assets/JA1A1275.jpg). Колонки заданы в пропорции `1.08fr / 1fr`, промежуток — `clamp(28px, 5vw, 64px)`. Портрет имеет минимальную высоту `560px`.
 - Портрет — цветной JPEG `1080 × 1620`, с `object-fit: cover` и `object-position: 38% 30%`. При замене проверяй кадр на обеих ширинах и обновляй описание изображения.

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="670" height="330" viewBox="0 0 670 330">
+<defs>
+  <pattern id="grid" width="23" height="23" patternUnits="userSpaceOnUse"><path d="M23 0H0V23" fill="none" stroke="#24300f" stroke-opacity=".22" stroke-width=".7"/></pattern>
+  <linearGradient id="neck" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#282d1c"/><stop offset="1" stop-color="#141710"/></linearGradient>
+  <pattern id="grain" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M1 1h.5m2 2h.5" stroke="#dfff7f" stroke-opacity=".24" stroke-width=".5"/></pattern>
+</defs>
+<path d="M0 0h670v330H0z" fill="url(#grid)"/>
+<g fill="none" stroke="#242d12" stroke-opacity=".35">
+ <circle cx="439" cy="159" r="123"/><circle cx="439" cy="159" r="147" stroke-dasharray="2 5"/>
+ <path d="M286 159h306m-153-153v306M309 66h22m-11-11v22m265 169h20m-10-10v20"/>
+</g>
+<g transform="translate(-40 196) rotate(-19 335 64)">
+ <rect x="0" y="10" width="740" height="121" rx="7" fill="#22280e" opacity=".24" transform="translate(2 10)"/>
+ <rect x="0" y="0" width="740" height="120" rx="6" fill="url(#neck)" stroke="#151911" stroke-width="6"/>
+ <rect width="740" height="120" fill="url(#grain)"/>
+ <path d="M50 0v120m126-120v120m112-120v120m100-120v120m89-120v120m79-120v120m70-120v120m63-120v120" stroke="#949d6f" stroke-width="2"/>
+ <path d="M0 13h740M0 30h740M0 49h740M0 69h740M0 89h740M0 107h740" stroke="#e6edb8" stroke-opacity=".65" stroke-width="1"/>
+ <path d="M0 13h740M0 30h740" stroke="#edf3c8" stroke-opacity=".55" stroke-width="1.8"/>
+ <g fill="#bbef70"><circle cx="340" cy="69" r="9"/><circle cx="432" cy="49" r="9"/><circle cx="516" cy="30" r="9"/><circle cx="592" cy="49" r="9"/></g>
+ <g fill="none" stroke="#bbef70" stroke-opacity=".46"><circle cx="340" cy="69" r="14"/><circle cx="432" cy="49" r="14"/><circle cx="516" cy="30" r="14"/><circle cx="592" cy="49" r="14"/></g>
+ <g fill="#77845b"><circle cx="231" cy="59" r="4"/><circle cx="432" cy="83" r="4"/><circle cx="655" cy="59" r="4"/></g>
+</g>
+</svg>

@@ -1,0 +1,43 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import '../styles/guitar.css';
+
+const description = 'Тренажёр электрогитары. План занятий, риффы, гаммы и журнал практики.';
+const sections = [
+  ['today', 'Сегодня'],
+  ['path', 'Мой путь'],
+  ['technique', 'Тяжёлая техника'],
+  ['scales', 'Гаммы'],
+  ['songs', 'Каталог песен'],
+  ['review', 'Повторение'],
+  ['journal', 'Журнал'],
+];
+---
+
+<SiteLayout title="Рифф Лаб — электрогитара" description={description}>
+  <div class="guitar">
+    <header class="practice-header">
+      <div>
+        <h1 class="page-title">Рифф Лаб</h1>
+        <p>Практика электрогитары для ритма, риффов и первых соло.</p>
+      </div>
+      <button class="btn" type="button" data-action="settings">Настройки</button>
+    </header>
+    <nav class="practice-nav" aria-label="Разделы тренажёра">
+      {sections.map(([id, name]) => <a href={`#${id}`}>{name}</a>)}
+    </nav>
+    <div id="practice-screen" tabindex="-1">
+      <noscript>Включи JavaScript для работы таймера, метронома и журнала занятий.</noscript>
+    </div>
+    <footer class="practice-footer">
+      <span>Enya Inspire One · <span id="practice-date"></span></span>
+      <span>Прогресс сохраняется в этом браузере</span>
+    </footer>
+    <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+    <div class="toast" id="toast" role="status" hidden></div>
+  </div>
+</SiteLayout>
+
+<script>
+  import '../lib/guitar/app.mjs';
+</script>
